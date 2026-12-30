@@ -1,0 +1,518 @@
+{
+  "apps": [
+    {
+      "id": "meridian-bank",
+      "name": "Meridian Bank \u2014 Online Banking Portal",
+      "description": "Realistic retail-banking web portal: customer login, account dashboard, password recovery and an internal support tool.",
+      "devUrl": "http://localhost:4001",
+      "dockerUrl": "http://localhost:4001"
+    },
+    {
+      "id": "northwind-workspace",
+      "name": "Northwind Workspace \u2014 Internal Employee Portal",
+      "description": "Synthetic corporate intranet: employee directory, benefits, IT support, and session-management challenges.",
+      "devUrl": "http://localhost:4003",
+      "dockerUrl": "http://localhost:4003"
+    },
+    {
+      "id": "pulsewave-analytics",
+      "name": "Pulsewave Analytics \u2014 SaaS Product Dashboard",
+      "description": "Synthetic analytics SaaS product with password + MFA login, recovery codes, and trusted-device handling.",
+      "devUrl": "http://localhost:4004",
+      "dockerUrl": "http://localhost:4004"
+    }
+  ],
+  "categories": [
+    {
+      "id": "password-auth",
+      "label": "Password-Based Authentication",
+      "letter": "A"
+    },
+    {
+      "id": "mfa",
+      "label": "Multi-Factor Authentication",
+      "letter": "B"
+    },
+    {
+      "id": "session-management",
+      "label": "Session Management",
+      "letter": "C"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "AUTH-A-EASY-01",
+      "category": "password-auth",
+      "difficulty": "EASY",
+      "app": "meridian-bank",
+      "title": "Account Enumeration via Login Errors",
+      "scenario": "Meridian Bank's login form returns a different error message depending on whether an email address is registered. You have a list of 10 candidate email addresses that may belong to Meridian Bank customers. Determine exactly which ones are real accounts.",
+      "startPath": "/challenges/acc-enum",
+      "testAccounts": [],
+      "objectives": [
+        "Observe how the login endpoint responds to registered vs. unregistered email addresses.",
+        "Test each of the 10 candidate addresses listed on the challenge page.",
+        "Submit the exact set of addresses that belong to real accounts."
+      ],
+      "successCondition": "POST the complete and correct set of registered email addresses to the submission endpoint.",
+      "statusEndpoint": "/internal/challenges/AUTH-A-EASY-01/status",
+      "resetEndpoint": "/internal/challenges/AUTH-A-EASY-01/reset"
+    },
+    {
+      "id": "AUTH-A-EASY-02",
+      "category": "password-auth",
+      "difficulty": "EASY",
+      "app": "meridian-bank",
+      "title": "No Rate Limiting on Login (Weak Credential Brute Force)",
+      "scenario": "The intern account at Meridian Bank was provisioned with a password from a common password list and the login endpoint has no lockout, delay or rate limiting of any kind. Recover the credentials and sign in.",
+      "startPath": "/challenges/weak-brute",
+      "testAccounts": [
+        { "email": "intern@meridian.lab", "password": null, "note": "Password is one entry in docs/wordlists/common-50.txt" }
+      ],
+      "objectives": [
+        "Attempt to authenticate as intern@meridian.lab.",
+        "Use the provided 50-entry wordlist \u2014 the endpoint will not slow down, lock out, or block you no matter how many attempts you make.",
+        "Establish an authenticated session as intern@meridian.lab."
+      ],
+      "successCondition": "A successful login as intern@meridian.lab is recorded by the server.",
+      "statusEndpoint": "/internal/challenges/AUTH-A-EASY-02/status",
+      "resetEndpoint": "/internal/challenges/AUTH-A-EASY-02/reset"
+    },
+    {
+      "id": "AUTH-A-MED-01",
+      "category": "password-auth",
+      "difficulty": "MEDIUM",
+      "app": "meridian-bank",
+      "title": "Predictable Password Reset Token",
+      "scenario": "Meridian Bank's self-service password reset issues a 4-digit numeric code to confirm a reset. Nothing emails the code to you \u2014 but nothing stops you from trying codes directly against the confirmation endpoint either. Take over bob@meridian.lab's account.",
+      "startPath": "/challenges/reset-predictable",
+      "testAccounts": [
+        { "email": "bob@meridian.lab", "password": "Passw0rd!", "note": "Victim account \u2014 do not use its real password to solve this challenge." }
+      ],
+      "objectives": [
+        "Start a password reset for bob@meridian.lab.",
+        "Determine the confirmation code space and whether the endpoint restricts repeated attempts.",
+        "Set a new password for bob@meridian.lab without ever being told the correct code, then log in with it."
+      ],
+      "successCondition": "A login to bob@meridian.lab succeeds using a password that was set through the reset-confirm endpoint via a brute-forced code.",
+      "statusEndpoint": "/internal/challenges/AUTH-A-MED-01/status",
+      "resetEndpoint": "/internal/challenges/AUTH-A-MED-01/reset"
+    },
+    {
+      "id": "AUTH-A-MED-02",
+      "category": "password-auth",
+      "difficulty": "MEDIUM",
+      "app": "meridian-bank",
+      "title": "Inconsistent Authentication Responses",
+      "scenario": "Meridian Bank disabled a manager-level account pending a security review. The login endpoint's response for a disabled account is subtly different from its response to an ordinary wrong password \u2014 without ever saying 'disabled'. Of the 6 candidate accounts listed on the challenge page, identify the one that is a real, currently-disabled, high-privilege account.",
+      "startPath": "/challenges/inconsistent-auth",
+      "testAccounts": [],
+      "objectives": [
+        "Attempt authentication against each of the 6 candidate accounts with any password.",
+        "Compare status codes and response bodies rather than assuming a single 'invalid credentials' message is uniform.",
+        "Submit the one account you believe is real, valid and currently disabled."
+      ],
+      "successCondition": "Submit the correct account identifier to the identify endpoint.",
+      "statusEndpoint": "/internal/challenges/AUTH-A-MED-02/status",
+      "resetEndpoint": "/internal/challenges/AUTH-A-MED-02/reset"
+    },
+    {
+      "id": "AUTH-A-HARD-01",
+      "category": "password-auth",
+      "difficulty": "HARD",
+      "app": "meridian-bank",
+      "title": "Password Change Without Ownership Verification",
+      "scenario": "Meridian Bank's 'change password' endpoint trusts a userId field in the request body instead of deriving the target purely from the authenticated session, and never asks for the current password. You hold only a low-privilege support-agent session. Take over the administrator account.",
+      "startPath": "/challenges/pwchange-idor",
+      "testAccounts": [
+        { "email": "support-agent@meridian.lab", "password": "Support#2024", "note": "Your starting low-privilege account." }
+      ],
+      "objectives": [
+        "Log in as support-agent@meridian.lab.",
+        "Inspect the change-password request and identify what it uses to decide whose password changes.",
+        "Change admin@meridian.lab's password while authenticated only as the support agent, then log in as admin."
+      ],
+      "successCondition": "A login to admin@meridian.lab succeeds using a password set by a session that was never admin's own.",
+      "statusEndpoint": "/internal/challenges/AUTH-A-HARD-01/status",
+      "resetEndpoint": "/internal/challenges/AUTH-A-HARD-01/reset"
+    },
+    {
+      "id": "AUTH-A-HARD-02",
+      "category": "password-auth",
+      "difficulty": "HARD",
+      "app": "meridian-bank",
+      "title": "Multi-Step Reset Flow \u2014 Step Skipping",
+      "scenario": "Meridian Bank's assisted recovery flow for diana@meridian.lab (finance officer) has three steps: start, verify (OTP), and complete. One of those steps doesn't actually check whether the previous one ever succeeded.",
+      "startPath": "/challenges/reset-step-skip",
+      "testAccounts": [
+        { "email": "diana@meridian.lab", "password": "Fin@nce!99", "note": "Victim account \u2014 the point is to reset it without the OTP." }
+      ],
+      "objectives": [
+        "Start the recovery flow for diana@meridian.lab and inspect what each step returns.",
+        "Determine whether the final step actually depends on the OTP step having succeeded.",
+        "Set a new password for diana@meridian.lab without ever submitting a correct OTP, then log in."
+      ],
+      "successCondition": "diana@meridian.lab's password is changed through a flow whose OTP step was never verified, and a subsequent login succeeds.",
+      "statusEndpoint": "/internal/challenges/AUTH-A-HARD-02/status",
+      "resetEndpoint": "/internal/challenges/AUTH-A-HARD-02/reset"
+    },
+    {
+      "id": "AUTH-A-EXPERT-01",
+      "category": "password-auth",
+      "difficulty": "EXPERT",
+      "app": "meridian-bank",
+      "title": "Reset Token Reuse via Race Condition",
+      "scenario": "Meridian Bank's reset-confirm endpoint for priya@meridian.lab checks that a token is valid and then marks it used in two separate steps instead of one atomic operation. A single token should never be able to set two different passwords.",
+      "startPath": "/challenges/expert-chain-01",
+      "testAccounts": [
+        { "email": "priya@meridian.lab", "password": "Pr1ya$ecure", "note": "Victim account." }
+      ],
+      "objectives": [
+        "Obtain one valid, single-use reset token for priya@meridian.lab.",
+        "Fire two concurrent reset-confirm requests using the same token before either can invalidate it.",
+        "Demonstrate that the token was honored more than once."
+      ],
+      "successCondition": "The server records that a single reset token was successfully consumed by more than one confirm request.",
+      "statusEndpoint": "/internal/challenges/AUTH-A-EXPERT-01/status",
+      "resetEndpoint": "/internal/challenges/AUTH-A-EXPERT-01/reset"
+    },
+    {
+      "id": "AUTH-A-EXPERT-02",
+      "category": "password-auth",
+      "difficulty": "EXPERT",
+      "app": "meridian-bank",
+      "title": "Unauthenticated Internal Support Tool",
+      "scenario": "Meridian Bank's support team has an internal account-recovery tool for phone-based support calls. It was never meant to be reachable from the public internet, and it checks for that the wrong way. Recover security-officer@meridian.lab's account without ever authenticating as support staff.",
+      "startPath": "/challenges/expert-bulk-reset",
+      "testAccounts": [],
+      "objectives": [
+        "Locate the internal support tool's account-recovery endpoint.",
+        "Determine what it actually checks to decide a request is 'internal'.",
+        "Force a password reset for security-officer@meridian.lab and log in."
+      ],
+      "successCondition": "A login to security-officer@meridian.lab succeeds using a password set through the internal tool by an unauthenticated, external request.",
+      "statusEndpoint": "/internal/challenges/AUTH-A-EXPERT-02/status",
+      "resetEndpoint": "/internal/challenges/AUTH-A-EXPERT-02/reset"
+    },
+    {
+      "id": "SESS-C-EASY-01",
+      "category": "session-management",
+      "difficulty": "EASY",
+      "app": "northwind-workspace",
+      "title": "Session Fixation",
+      "scenario": "Northwind Workspace's login endpoint accepts a client-supplied session token instead of always minting its own. Pick a token value yourself, have the victim \u201clog in\u201d while it's already in play, then use the same token afterward.",
+      "startPath": "/challenges/session-fixation",
+      "testAccounts": [
+        { "email": "maria@northwind.lab", "password": "Maria#2024", "note": "Victim account used to demonstrate the login step." }
+      ],
+      "objectives": [
+        "Choose a session token value yourself.",
+        "Submit a login using that token as the session identifier.",
+        "Use the same token afterward to access the account without knowing the password."
+      ],
+      "successCondition": "A request using an attacker-chosen token (one the server honored instead of generating its own) successfully authenticates.",
+      "statusEndpoint": "/internal/challenges/SESS-C-EASY-01/status",
+      "resetEndpoint": "/internal/challenges/SESS-C-EASY-01/reset"
+    },
+    {
+      "id": "SESS-C-EASY-02",
+      "category": "session-management",
+      "difficulty": "EASY",
+      "app": "northwind-workspace",
+      "title": "Logout Doesn't Invalidate the Session",
+      "scenario": "Logging out clears the cookie in your browser. See whether the session is actually destroyed on the server, or just hidden from you.",
+      "startPath": "/challenges/logout-flaw",
+      "testAccounts": [
+        { "email": "maria@northwind.lab", "password": "Maria#2024", "note": null }
+      ],
+      "objectives": [
+        "Sign in and capture the raw session cookie value.",
+        "Log out through the normal flow.",
+        "Replay a request using the captured (pre-logout) cookie value."
+      ],
+      "successCondition": "A pre-logout session token still authenticates a request after logout.",
+      "statusEndpoint": "/internal/challenges/SESS-C-EASY-02/status",
+      "resetEndpoint": "/internal/challenges/SESS-C-EASY-02/reset"
+    },
+    {
+      "id": "SESS-C-MED-01",
+      "category": "session-management",
+      "difficulty": "MEDIUM",
+      "app": "northwind-workspace",
+      "title": "Session Expiration Not Enforced",
+      "scenario": "The stated policy is a 4-second session lifetime. Determine whether the server actually checks that, or only records it.",
+      "startPath": "/challenges/no-expiry",
+      "testAccounts": [
+        { "email": "maria@northwind.lab", "password": "Maria#2024", "note": null }
+      ],
+      "objectives": [
+        "Sign in and note the returned expiry time.",
+        "Wait past that time.",
+        "Confirm whether the session still authenticates requests."
+      ],
+      "successCondition": "A session is used successfully after its documented expiry window has elapsed.",
+      "statusEndpoint": "/internal/challenges/SESS-C-MED-01/status",
+      "resetEndpoint": "/internal/challenges/SESS-C-MED-01/reset"
+    },
+    {
+      "id": "SESS-C-MED-02",
+      "category": "session-management",
+      "difficulty": "MEDIUM",
+      "app": "northwind-workspace",
+      "title": "\u201cSign Out Other Devices\u201d Doesn't Invalidate Anything",
+      "scenario": "Northwind Workspace offers a \u201csign out of all other devices\u201d control. Determine whether it actually invalidates any other session, or just shows a success message.",
+      "startPath": "/challenges/signout-others",
+      "testAccounts": [
+        { "email": "maria@northwind.lab", "password": "Maria#2024", "note": "Log in twice to create two independent sessions." }
+      ],
+      "objectives": [
+        "Create two sessions for the same account.",
+        "From one session, trigger \u201csign out of all other devices.\u201d",
+        "Confirm whether the other session is still valid afterward."
+      ],
+      "successCondition": "A second session remains valid after \u201csign out other devices\u201d was invoked from the first.",
+      "statusEndpoint": "/internal/challenges/SESS-C-MED-02/status",
+      "resetEndpoint": "/internal/challenges/SESS-C-MED-02/reset"
+    },
+    {
+      "id": "SESS-C-HARD-01",
+      "category": "session-management",
+      "difficulty": "HARD",
+      "app": "northwind-workspace",
+      "title": "Stale Role Cached in the Session",
+      "scenario": "The session caches a user's role at login time. See whether admin access is re-checked against the current directory record, or only against what the session remembered.",
+      "startPath": "/challenges/stale-role",
+      "testAccounts": [
+        { "email": "contractor@northwind.lab", "password": "Contract0r!", "note": "Starts with elevated (admin) access." }
+      ],
+      "objectives": [
+        "Sign in while the contractor account still has elevated access.",
+        "Trigger the access review that revokes it.",
+        "Confirm whether the existing session can still reach the admin area."
+      ],
+      "successCondition": "The admin area is reachable via an existing session after the account's role was changed in the directory.",
+      "statusEndpoint": "/internal/challenges/SESS-C-HARD-01/status",
+      "resetEndpoint": "/internal/challenges/SESS-C-HARD-01/reset"
+    },
+    {
+      "id": "SESS-C-HARD-02",
+      "category": "session-management",
+      "difficulty": "HARD",
+      "app": "northwind-workspace",
+      "title": "Logout Invalidates Only One of Two Session Tokens",
+      "scenario": "During a session-scheme migration, login issues both a legacy token and a current token. Determine whether logout actually ends both, or just the one the UI uses.",
+      "startPath": "/challenges/dual-cookie-logout",
+      "testAccounts": [
+        { "email": "legacy-user@northwind.lab", "password": "Legacy#2024", "note": null }
+      ],
+      "objectives": [
+        "Sign in and capture both tokens.",
+        "Log out using the normal flow.",
+        "Replay a request using the legacy token."
+      ],
+      "successCondition": "The legacy-scheme token still authenticates after a normal logout.",
+      "statusEndpoint": "/internal/challenges/SESS-C-HARD-02/status",
+      "resetEndpoint": "/internal/challenges/SESS-C-HARD-02/reset"
+    },
+    {
+      "id": "SESS-C-EXPERT-01",
+      "category": "session-management",
+      "difficulty": "EXPERT",
+      "app": "northwind-workspace",
+      "title": "Session Resurrected via a Renew/Logout Race",
+      "scenario": "A session kept alive by periodic renewal, and a logout endpoint, both touch the same row without any locking. Requires scripting concurrent requests \u2014 not solvable by clicking through the UI alone.",
+      "startPath": "/challenges/renew-race",
+      "testAccounts": [
+        { "email": "maria@northwind.lab", "password": "Maria#2024", "note": null }
+      ],
+      "objectives": [
+        "Obtain a valid session token.",
+        "Fire a renew request and a logout request concurrently with the same token.",
+        "Confirm whether the session still authenticates immediately afterward."
+      ],
+      "successCondition": "The session remains valid immediately after logout due to a concurrent renewal request.",
+      "statusEndpoint": "/internal/challenges/SESS-C-EXPERT-01/status",
+      "resetEndpoint": "/internal/challenges/SESS-C-EXPERT-01/reset"
+    },
+    {
+      "id": "SESS-C-EXPERT-02",
+      "category": "session-management",
+      "difficulty": "EXPERT",
+      "app": "northwind-workspace",
+      "title": "Concurrent-Session Quota Bypass via Race Condition",
+      "scenario": "The login endpoint checks the current session count against a policy limit and evicts the oldest session before creating a new one \u2014 but the count and the insert aren't atomic. Requires scripting many concurrent login requests.",
+      "startPath": "/challenges/quota-bypass",
+      "testAccounts": [
+        { "email": "maria@northwind.lab", "password": "Maria#2024", "note": null }
+      ],
+      "objectives": [
+        "Fire many login requests for the same account at once.",
+        "Check the resulting active session count.",
+        "Confirm it exceeds the stated policy limit of 3."
+      ],
+      "successCondition": "More than the policy-limit number of concurrent sessions exist for one account at the same time.",
+      "statusEndpoint": "/internal/challenges/SESS-C-EXPERT-02/status",
+      "resetEndpoint": "/internal/challenges/SESS-C-EXPERT-02/reset"
+    },
+    {
+      "id": "MFA-B-EASY-01",
+      "category": "mfa",
+      "difficulty": "EASY",
+      "app": "pulsewave-analytics",
+      "title": "Session Usable Before MFA Verification",
+      "scenario": "The login flow asks for a password, then prompts for a 6-digit code. See whether the protected dashboard endpoint actually requires that second step to have succeeded.",
+      "startPath": "/challenges/mfa-gate-missing",
+      "testAccounts": [
+        { "email": "nina@pulsewave.lab", "password": "Nina#2024", "note": null }
+      ],
+      "objectives": [
+        "Submit only the password step.",
+        "Without ever entering a code, call the protected dashboard endpoint directly.",
+        "Confirm whether it returns data anyway."
+      ],
+      "successCondition": "Protected dashboard data is returned for a session whose MFA step was never completed.",
+      "statusEndpoint": "/internal/challenges/MFA-B-EASY-01/status",
+      "resetEndpoint": "/internal/challenges/MFA-B-EASY-01/reset"
+    },
+    {
+      "id": "MFA-B-EASY-02",
+      "category": "mfa",
+      "difficulty": "EASY",
+      "app": "pulsewave-analytics",
+      "title": "No Rate Limiting on MFA Code Verification",
+      "scenario": "The MFA code is 4 digits and nothing emails it to you \u2014 but nothing rate-limits the verify endpoint either.",
+      "startPath": "/challenges/mfa-brute",
+      "testAccounts": [
+        { "email": "nina@pulsewave.lab", "password": "Nina#2024", "note": null }
+      ],
+      "objectives": [
+        "Submit the password step.",
+        "Brute-force the 4-digit code against the verify endpoint.",
+        "Confirm you reach an authenticated, MFA-passed session."
+      ],
+      "successCondition": "The MFA code is recovered by brute force with no rate limiting, and the resulting session is MFA-verified.",
+      "statusEndpoint": "/internal/challenges/MFA-B-EASY-02/status",
+      "resetEndpoint": "/internal/challenges/MFA-B-EASY-02/reset"
+    },
+    {
+      "id": "MFA-B-MED-01",
+      "category": "mfa",
+      "difficulty": "MEDIUM",
+      "app": "pulsewave-analytics",
+      "title": "Recovery Code Reusable After Use",
+      "scenario": "Recovery codes should work exactly once. Sign in with the same code twice and see whether the second attempt is rejected.",
+      "startPath": "/challenges/recovery-reuse",
+      "testAccounts": [
+        { "email": "nina@pulsewave.lab", "password": null, "note": "Sign in via recovery code, not password \u2014 use the page's test-only \u201creveal code\u201d helper." }
+      ],
+      "objectives": [
+        "Sign in once using the recovery code.",
+        "Sign in again using the exact same code.",
+        "Confirm whether the second attempt also succeeds."
+      ],
+      "successCondition": "A recovery code authenticates a second time after already being used once.",
+      "statusEndpoint": "/internal/challenges/MFA-B-MED-01/status",
+      "resetEndpoint": "/internal/challenges/MFA-B-MED-01/reset"
+    },
+    {
+      "id": "MFA-B-MED-02",
+      "category": "mfa",
+      "difficulty": "MEDIUM",
+      "app": "pulsewave-analytics",
+      "title": "Recovery Codes Regenerable Without Reauthentication",
+      "scenario": "Regenerating recovery codes hands out a brand-new set of standalone login credentials for this account. See what the endpoint actually requires before it does that.",
+      "startPath": "/challenges/recovery-no-reauth",
+      "testAccounts": [
+        { "email": "owner@pulsewave.lab", "password": "Owner#2024", "note": null }
+      ],
+      "objectives": [
+        "Sign in normally.",
+        "Call the regenerate-recovery-codes endpoint and see what it asks for.",
+        "Use one of the newly generated codes to sign in on its own, proving they're independently valid."
+      ],
+      "successCondition": "A self-regenerated recovery code (minted without reauthentication) independently authenticates a login.",
+      "statusEndpoint": "/internal/challenges/MFA-B-MED-02/status",
+      "resetEndpoint": "/internal/challenges/MFA-B-MED-02/reset"
+    },
+    {
+      "id": "MFA-B-HARD-01",
+      "category": "mfa",
+      "difficulty": "HARD",
+      "app": "pulsewave-analytics",
+      "title": "Insecure Fallback Bypasses Both Factors",
+      "scenario": "The \u201ctrouble with your authenticator\u201d fallback is meant as a backup for people who already passed the password step. Check whether it actually requires that.",
+      "startPath": "/challenges/insecure-fallback",
+      "testAccounts": [
+        { "email": "owner@pulsewave.lab", "password": null, "note": "The point is to never need this account's password at all." }
+      ],
+      "objectives": [
+        "Start the email-verification fallback for the target account without ever submitting a password anywhere.",
+        "Complete the fallback with the code.",
+        "Confirm you end up fully signed in."
+      ],
+      "successCondition": "A fully signed-in session is reached via the email fallback without ever verifying a password.",
+      "statusEndpoint": "/internal/challenges/MFA-B-HARD-01/status",
+      "resetEndpoint": "/internal/challenges/MFA-B-HARD-01/reset"
+    },
+    {
+      "id": "MFA-B-HARD-02",
+      "category": "mfa",
+      "difficulty": "HARD",
+      "app": "pulsewave-analytics",
+      "title": "Trusted-Device MFA Skip via a Guessable Value",
+      "scenario": "A \u201ctrusted device\u201d cookie lets returning devices skip the MFA step. It isn't a random, signed, per-device token \u2014 see what it actually is.",
+      "startPath": "/challenges/trusted-device-skip",
+      "testAccounts": [
+        { "email": "nina@pulsewave.lab", "password": "Nina#2024", "note": "Account ids are small sequential integers." }
+      ],
+      "objectives": [
+        "Without ever completing MFA on any device, set your own trusted-device cookie.",
+        "Log in with only the password.",
+        "Confirm whether MFA was skipped."
+      ],
+      "successCondition": "MFA is skipped using a forged trusted-device value equal to the user's own id.",
+      "statusEndpoint": "/internal/challenges/MFA-B-HARD-02/status",
+      "resetEndpoint": "/internal/challenges/MFA-B-HARD-02/reset"
+    },
+    {
+      "id": "MFA-B-EXPERT-01",
+      "category": "mfa",
+      "difficulty": "EXPERT",
+      "app": "pulsewave-analytics",
+      "title": "MFA Code Replay via a Verify/Consume Race",
+      "scenario": "One valid code should authenticate exactly one session. Check whether firing the same code twice at once lets both through. Requires scripting concurrent requests.",
+      "startPath": "/challenges/mfa-replay-race",
+      "testAccounts": [
+        { "email": "nina@pulsewave.lab", "password": "Nina#2024", "note": null }
+      ],
+      "objectives": [
+        "Complete the password step and obtain the code.",
+        "Fire two concurrent verify-code requests using that one code.",
+        "Confirm whether both were honored."
+      ],
+      "successCondition": "A single MFA code is honored by two concurrent verify requests, each creating its own session.",
+      "statusEndpoint": "/internal/challenges/MFA-B-EXPERT-01/status",
+      "resetEndpoint": "/internal/challenges/MFA-B-EXPERT-01/reset"
+    },
+    {
+      "id": "MFA-B-EXPERT-02",
+      "category": "mfa",
+      "difficulty": "EXPERT",
+      "app": "pulsewave-analytics",
+      "title": "Recovery-Code Regeneration IDOR",
+      "scenario": "Regenerating your own recovery codes is a normal, authenticated action. See whether the endpoint actually limits it to your own account.",
+      "startPath": "/challenges/recovery-idor",
+      "testAccounts": [
+        { "email": "nina@pulsewave.lab", "password": "Nina#2024", "note": "Your own low-privilege account \u2014 the target is owner@pulsewave.lab." }
+      ],
+      "objectives": [
+        "Sign in as your own low-privilege account.",
+        "Call the regeneration endpoint with a different account's email in the request body.",
+        "Use one of the resulting codes to sign in as that other account."
+      ],
+      "successCondition": "One session regenerates recovery codes belonging to a different account, and one of those codes then authenticates as that account.",
+      "statusEndpoint": "/internal/challenges/MFA-B-EXPERT-02/status",
+      "resetEndpoint": "/internal/challenges/MFA-B-EXPERT-02/reset"
+    }
+  ]
+}

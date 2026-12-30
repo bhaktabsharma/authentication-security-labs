@@ -1,0 +1,25 @@
+{
+  "name": "authentication-security-labs",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Intentionally vulnerable authentication security laboratory for bug bounty and pentest practice.",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "workspaces": [
+    "packages/shared",
+    "packages/lab-api",
+    "packages/dashboard",
+    "packages/apps/*"
+  ],
+  "scripts": {
+    "dev:meridian-bank": "npm run dev -w @aslabs/meridian-bank",
+    "dev:northwind-workspace": "npm run dev -w @aslabs/northwind-workspace",
+    "dev:pulsewave-analytics": "npm run dev -w @aslabs/pulsewave-analytics",
+    "dev:lab-api": "npm run dev -w @aslabs/lab-api",
+    "dev:dashboard": "npm run dev -w @aslabs/dashboard",
+    "build:dashboard": "npm run build -w @aslabs/dashboard",
+    "test:regression": "node --test tests/regression/*.test.mjs"
+  },
+  "license": "MIT"
+}

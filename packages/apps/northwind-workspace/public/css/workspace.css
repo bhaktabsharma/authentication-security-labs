@@ -1,0 +1,113 @@
+:root {
+  --slate-900: #1e2430;
+  --slate-800: #272f3d;
+  --slate-100: #f3f4f6;
+  --ink: #1f2430;
+  --ink-dim: #5b6472;
+  --border: #d9dce3;
+  --indigo: #4c5fd5;
+  --indigo-dim: #e3e6fb;
+  --danger: #b43f3f;
+  --danger-bg: #fbe9e9;
+  --success: #2f6b4f;
+  --success-bg: #e7f2ec;
+  --sans: "Segoe UI", -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--slate-100); color: var(--ink); font-family: var(--sans); font-size: 14px; }
+a { color: var(--indigo); }
+
+.lab-ribbon {
+  background: var(--slate-900);
+  color: #aab2c5;
+  font-size: 0.74rem;
+  text-align: center;
+  padding: 5px 10px;
+}
+.lab-ribbon strong { color: #fff; }
+
+.app-shell { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 26px); }
+@media (max-width: 760px) { .app-shell { grid-template-columns: 1fr; } }
+
+.sidebar { background: var(--slate-900); color: #c6cbda; padding: 20px 0; }
+.sidebar .brand { padding: 0 20px 18px; font-weight: 700; font-size: 0.95rem; color: #fff; border-bottom: 1px solid #333c4d; margin-bottom: 10px; }
+.sidebar .brand small { display: block; font-weight: 400; color: #8089a0; font-size: 0.68rem; margin-top: 2px; }
+.sidebar nav a {
+  display: block;
+  padding: 9px 20px;
+  font-size: 0.82rem;
+  color: #c6cbda;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+}
+.sidebar nav a.active, .sidebar nav a:hover { background: var(--slate-800); border-left-color: var(--indigo); color: #fff; }
+
+main.content { padding: 30px 36px 70px; max-width: 920px; }
+.scenario {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--indigo);
+  border-radius: 3px;
+  padding: 16px 20px;
+  margin-bottom: 22px;
+}
+.scenario .meta { font-size: 0.72rem; color: var(--ink-dim); margin-bottom: 8px; font-family: var(--mono); }
+.scenario h1 { font-size: 1.05rem; margin: 0 0 8px; }
+.scenario p { color: var(--ink-dim); font-size: 0.88rem; margin: 0 0 8px; }
+.scenario ol, .scenario ul { padding-left: 18px; font-size: 0.85rem; color: var(--ink-dim); margin: 8px 0 0; }
+.scenario li { margin-bottom: 5px; }
+.scenario .chip {
+  display: inline-block;
+  font-size: 0.68rem;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--ink-dim);
+  margin-right: 5px;
+  font-family: var(--mono);
+}
+
+.panel { background: #fff; border: 1px solid var(--border); border-radius: 3px; padding: 24px 26px; max-width: 520px; }
+.panel h2 { font-size: 1rem; margin: 0 0 16px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 0.78rem; color: var(--ink-dim); margin-bottom: 4px; }
+.field input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 0.88rem;
+  font-family: var(--sans);
+  background: var(--slate-100);
+}
+.field input:focus { outline: 2px solid var(--indigo); outline-offset: 1px; background: #fff; }
+button, .btn {
+  background: var(--indigo);
+  color: #fff;
+  border: none;
+  border-radius: 3px;
+  padding: 9px 16px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+button:hover, .btn:hover { background: #3c4ec0; }
+button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+button.secondary:hover { background: var(--slate-100); }
+
+.alert { padding: 9px 12px; border-radius: 3px; font-size: 0.84rem; margin-bottom: 14px; }
+.alert.error { background: var(--danger-bg); color: var(--danger); }
+.alert.success { background: var(--success-bg); color: var(--success); }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-bottom: 14px; }
+table.data th, table.data td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
+table.data code { font-size: 0.82em; }
+
+pre.code-sample { background: var(--slate-900); color: #cfd4e3; padding: 14px; border-radius: 3px; font-size: 0.78rem; overflow-x: auto; }
+
+dl.summary { display: grid; grid-template-columns: 130px 1fr; row-gap: 8px; font-size: 0.86rem; }
+dl.summary dt { color: var(--ink-dim); }
+dl.summary dd { margin: 0; }
+
+.badge { display: inline-block; font-size: 0.68rem; padding: 2px 7px; border-radius: 9px; background: var(--indigo-dim); color: var(--indigo); font-family: var(--mono); }

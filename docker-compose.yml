@@ -1,0 +1,97 @@
+networks:
+  aslabs-net:
+    driver: bridge
+
+volumes:
+  meridian_bank_data:
+  northwind_workspace_data:
+  pulsewave_analytics_data:
+  lab_api_data:
+
+services:
+  meridian-bank:
+    build:
+      context: .
+      dockerfile: packages/apps/meridian-bank/Dockerfile
+    environment:
+      - PORT=4001
+      - DATA_DIR=/app/packages/apps/meridian-bank/data
+    volumes:
+      - meridian_bank_data:/app/packages/apps/meridian-bank/data
+    ports:
+      - "127.0.0.1:${MERIDIAN_BANK_PORT:-4001}:4001"
+    networks: [aslabs-net]
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 1.0
+
+  northwind-workspace:
+    build:
+      context: .
+      dockerfile: packages/apps/northwind-workspace/Dockerfile
+    environment:
+      - PORT=4003
+      - DATA_DIR=/app/packages/apps/northwind-workspace/data
+    volumes:
+      - northwind_workspace_data:/app/packages/apps/northwind-workspace/data
+    ports:
+      - "127.0.0.1:${NORTHWIND_WORKSPACE_PORT:-4003}:4003"
+    networks: [aslabs-net]
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 1.0
+
+  pulsewave-analytics:
+    build:
+      context: .
+      dockerfile: packages/apps/pulsewave-analytics/Dockerfile
+    environment:
+      - PORT=4004
+      - DATA_DIR=/app/packages/apps/pulsewave-analytics/data
+    volumes:
+      - pulsewave_analytics_data:/app/packages/apps/pulsewave-analytics/data
+    ports:
+      - "127.0.0.1:${PULSEWAVE_ANALYTICS_PORT:-4004}:4004"
+    networks: [aslabs-net]
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 1.0
+
+  lab-api:
+    build:
+      context: .
+      dockerfile: packages/lab-api/Dockerfile
+    environment:
+      - PORT=4000
+      - DATA_DIR=/app/packages/lab-api/data
+      - ALLOWED_ORIGIN=http://localhost:4002
+      - MERIDIAN_BANK_INTERNAL_URL=http://meridian-bank:4001
+      - NORTHWIND_WORKSPACE_INTERNAL_URL=http://northwind-workspace:4003
+      - PULSEWAVE_ANALYTICS_INTERNAL_URL=http://pulsewave-analytics:4004
+    volumes:
+      - lab_api_data:/app/packages/lab-api/data
+    ports:
+      - "127.0.0.1:${LAB_API_PORT:-4000}:4000"
+    depends_on:
+      - meridian-bank
+      - northwind-workspace
+      - pulsewave-analytics
+    networks: [aslabs-net]
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 1.0
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: packages/dashboard/Dockerfile
+      args:
+        VITE_LAB_API_URL: http://localhost:4000
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-4002}:80"
+    depends_on:
+      - lab-api
+    networks: [aslabs-net]
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.5
